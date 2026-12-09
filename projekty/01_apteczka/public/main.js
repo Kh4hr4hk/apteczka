@@ -1,24 +1,29 @@
 /**
  * Plik: main.ts
  * Opis: Punkt startowy aplikacji Domowa apteczka oraz obsługa formularza
- * Etap: 2
+ * Etap: 3
  *
  * Zakres:
  * 1.Dodaje leki do listy przez formularz
  * 2. Wyswietla listę leków (nazwa, ilość, data ważności)
- * 3. Pozwala zarządzać lekami (daty waznosci, stan)
+ * 3. Odświeża listę po dodaniu nowego
  */
+import { walidujLek } from "./services/walidacja.js";
 import Lek from "./models/Lek.js";
+let noweId = 1;
 const inputNazwa = document.querySelector("#nazwaInput");
 const inputIlosc = document.querySelector("#iloscInput");
 const inputDataWaznosci = document.querySelector("#dataInput");
 const buttonDodaj = document.querySelector("#dodajButton");
 const listaLekow = document.querySelector("#listaLekow");
+const komunikat = document.querySelector("#komunikat");
 let leki = [];
 function odswiezanie() {
     if (!listaLekow)
         return;
     listaLekow.innerHTML = "";
+    //ŹRÓDŁO: https://stackoverflow.com/questions/63087281/in-typescript-how-do-you-type-for-const-element-of-elements
+    //WYJAŚNIENIE:dla każdego leku wywołuje render() i dodaje do listy
     for (const lek of leki) {
         listaLekow.appendChild(lek.render());
     }
@@ -26,15 +31,40 @@ function odswiezanie() {
 if (buttonDodaj && inputNazwa && inputIlosc && inputDataWaznosci) {
     buttonDodaj.addEventListener("click", () => {
         const nazwa = inputNazwa.value.trim();
-        const ilosc = Number(inputIlosc.value);
         const dataWaznosci = inputDataWaznosci.value;
-        if (!nazwa || !dataWaznosci)
+        const blad = walidujLek(nazwa, inputIlosc.value, dataWaznosci);
+        if (blad !== null) {
+            if (komunikat) {
+                komunikat.textContent = blad;
+                komunikat.classList.remove("d-none");
+            }
             return;
-        const dodanyLek = new Lek(Date.now(), nazwa, ilosc, dataWaznosci);
+        }
+        else {
+            if (komunikat) {
+                komunikat.textContent = "";
+                komunikat.classList.add("d-none");
+            }
+        }
+        const ilosc = Number(inputIlosc.value);
+        const dodanyLek = new Lek(noweId, nazwa, ilosc, dataWaznosci);
         leki.push(dodanyLek);
         odswiezanie();
         inputNazwa.value = "";
         inputIlosc.value = "";
         inputDataWaznosci.value = "";
+        noweId++;
+    });
+    listaLekow?.addEventListener("click", (event) => {
+        //ŹRÓDŁO: https://developer.mozilla.org/en-US/docs/Web/API/Event/target, https://kursjs.pl/kurs/dom/dom-wlasciwosci#dataset
+        //WYJAŚNIENIE: sprawdza, czy kliknięty element to guzik z klasą "usun-btn". Jak tak to odczytuje zapisany w nim atrybut data-id przez dataset
+        const przycisk = event.target;
+        if (!przycisk.classList.contains("usun-btn"))
+            return;
+        const id = Number(przycisk.dataset.id);
+        //ŹRÓDŁO: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter
+        //WYJAŚNIENIE: tworzy kopię tablicy leków bez leku o danym id
+        leki = leki.filter((lek) => lek.id !== id);
+        odswiezanie();
     });
 }
