@@ -1,13 +1,13 @@
 /**
  * Plik: models/Lek.ts
  * Opis: Model pojedynczego leku w apteczce
- * Etap: 3
+ * Etap: 4
  */
 
 /**
  * klasa reprezentująca lek i odpowiadająca za status ważności i render
  */
-class Lek {
+export class Lek {
     id: number;
     nazwa: string;
     ilosc: number;
@@ -49,9 +49,12 @@ class Lek {
     render(): HTMLElement {
         const div = document.createElement("div");
         div.className = "lek list-group-item d-flex justify-content-between align-items-center";
+        //ŹRÓDŁO: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/dataset
+        //WYJAŚNIENIE: dataset dodaje atrybut data-id do ekementu div z id leku
         div.dataset.id = String(this.id);
 
         const lewa = document.createElement("div");
+        const prawa = document.createElement("div");
 
         const tekst = document.createElement("span");
         tekst.textContent = `${this.nazwa} | ${this.ilosc} szt. | ważny do: ${this.dataWaznosci}`;
@@ -73,16 +76,33 @@ class Lek {
         lewa.appendChild(tekst);
         lewa.appendChild(plakietka);
 
+        if (this.ilosc === 0) {
+            const brakSpan = document.createElement("span");
+            brakSpan.className = "badge bg-secondary ms-2";
+            brakSpan.textContent = "Do kupienia";
+            lewa.appendChild(brakSpan);
+        }
+
+        const dawkaBtn = document.createElement("button");
+        dawkaBtn.type = "button";
+        dawkaBtn.className = "dawka-btn btn btn-sm btn-outline-primary me-2";
+        dawkaBtn.textContent = "Weź dawkę";
+        dawkaBtn.dataset.id = String(this.id);
+        dawkaBtn.disabled = this.ilosc === 0;
+
         const usunBtn = document.createElement("button");
         usunBtn.type = "button";
         usunBtn.className = "usun-btn btn btn-sm btn-outline-danger";
         usunBtn.textContent = "Usuń";
         usunBtn.dataset.id = String(this.id);
 
+        prawa.appendChild(dawkaBtn);
+        prawa.appendChild(usunBtn);
+
         div.appendChild(lewa);
-        div.appendChild(usunBtn);
+        div.appendChild(prawa);
+
 
         return div;
     }
 }
-export default Lek;
