@@ -4,9 +4,7 @@
  * Etap: 4
  */
 
-/**
- * klasa reprezentująca lek i odpowiadająca za status ważności i render
- */
+/**klasa reprezentująca lek i odpowiadająca za status ważności i render*/
 export class Lek {
     id: number;
     nazwa: string;

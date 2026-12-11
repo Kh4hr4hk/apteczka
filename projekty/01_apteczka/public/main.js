@@ -1,7 +1,7 @@
 /**
  * Plik: main.ts
  * Opis: Punkt startowy aplikacji Domowa apteczka oraz obsługa formularza
- * Etap: 5
+ * Etap: 6
  *
  * Zakres:
  * 1.Dodaje leki do listy przez formularz
@@ -9,7 +9,8 @@
  * 3. Odświeża listę po dodaniu nowego leku
  */
 import { walidujLek } from "./services/walidacja.js";
-import { zapisz, odczytaj } from "./services/magazyn.js";
+import { zapisz, wczytaj } from "./services/magazyn.js";
+import { pobierzSlownik } from "./services/slownik.js";
 //let noweId = 1;
 const inputNazwa = document.querySelector("#nazwaInput");
 const inputIlosc = document.querySelector("#iloscInput");
@@ -19,8 +20,10 @@ const listaLekow = document.querySelector("#listaLekow");
 const komunikat = document.querySelector("#komunikat");
 const filtrSelect = document.querySelector("#filtrSelect");
 const podsumowanie = document.querySelector("#podsumowanie");
+const slownikDatalist = document.querySelector("#slownikLekow");
+const eksportButton = document.querySelector("#eksportButton");
 //let leki: Lek[] = [];
-const apteczka = odczytaj();
+const apteczka = wczytaj();
 function odswiezanie() {
     if (!listaLekow)
         return;
@@ -91,5 +94,47 @@ if (buttonDodaj && inputNazwa && inputIlosc && inputDataWaznosci) {
     });
     filtrSelect?.addEventListener("change", () => odswiezanie());
     odswiezanie();
+    //ŹRÓDŁO: https://www.clouddna.at/en/knowledge/typescript-promises/
+    //WYJAŚNIENIE: async wykonuje zadanie w tle izwraca obiekt Promise: nie blokuje pracy programu, pozwaola na użycie await w funkcji, która czeka na zakończenie zadania później
+    async function zaladujSlownik() {
+        if (!slownikDatalist)
+            return;
+        try {
+            const slownik = await pobierzSlownik();
+            for (const lek of slownik) {
+                const opcja = document.createElement("option");
+                opcja.value = lek.nazwa;
+                slownikDatalist.appendChild(opcja);
+            }
+        }
+        catch {
+            if (komunikat) {
+                komunikat.textContent = "nie pobrano podpowiedzi do leków";
+                komunikat.classList.remove("d-none");
+            }
+        }
+    }
+    zaladujSlownik();
+    eksportButton?.addEventListener("click", () => {
+        const leki = apteczka.getFiltered("wszystkie");
+        //ŹRÓDŁO: https://www.freecodecamp.org/news/why-is-the-second-argument-in-json-stringify-usually-undefined/
+        //WYJAŚNIENIE: zamiana tablicy leków na sformatowany tekst JSON z przerwą 2 spacji
+        const daneJSON = JSON.stringify(leki, null, 2);
+        //ŹRÓDŁO: https://developer.mozilla.org/en-US/docs/Web/API/Blob
+        //WYJAŚNIENIE: pakuje tekst z JSON i tworzy obiekt pliku w pamięci (Blob)i tymczasowy  URL do pobraniam
+        const blob = new Blob([daneJSON], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        //ŹRÓDŁO: https://www.w3schools.com/jsref/jsref_toisostring.asp
+        //https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
+        //WYJAŚNIENIE: pobieranie daty z dzisiaj dop formatu yyyy-MM-dd i ustawianie nazwy pobieranego pliku
+        const dzisiaj = new Date().toISOString().slice(0, 10);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `apteczka-${dzisiaj}.json`;
+        //ŹRÓDŁO: https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static
+        //WYJAŚNIENIE: wymuszanie pobrania pliku przez click i zwalnia temp adres z pamięci
+        link.click();
+        URL.revokeObjectURL(url);
+    });
 }
 ;

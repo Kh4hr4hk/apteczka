@@ -3,9 +3,7 @@
  * Opis: walidacja danych wprowadzanych przez użytkownika o lekach
  * Etap: 3
  */
-/**
-     * walidacja danych o lekach
-     */
+/**walidacja danych o lekach*/
 export function walidujLek(nazwa, ilosc, data) {
     if (nazwa.trim().length === 0) {
         return "Nazwa leku nie może byc pusta";

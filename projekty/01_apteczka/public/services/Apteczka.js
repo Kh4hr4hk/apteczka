@@ -4,9 +4,7 @@
  * Etap: 5
  */
 import { Lek } from "../models/Lek.js";
-/**
- * reprezentacja apteczki, operacje na lekach
-*/
+/** reprezentacja apteczki, operacje na lekach*/
 export class Apteczka {
     leki = [];
     noweId = 1;

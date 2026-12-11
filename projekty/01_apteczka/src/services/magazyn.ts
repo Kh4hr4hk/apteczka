@@ -15,7 +15,7 @@ export function zapisz(apteczka: Apteczka): void {
     localStorage.setItem(klucz, JSON.stringify(leki));
 }
 /**odczytywanie danych z localStorage*/
-export function odczytaj(): Apteczka {
+export function wczytaj(): Apteczka {
     const apteczka = new Apteczka();
     //ŹRÓDŁO: https://kursjs.pl/kurs/storage/storage
     //WYJAŚNIENIE: wyciaganie danych  po kluczu

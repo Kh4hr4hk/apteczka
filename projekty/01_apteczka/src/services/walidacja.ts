@@ -4,9 +4,7 @@
  * Etap: 3
  */
 
-/**
-     * walidacja danych o lekach
-     */
+/**walidacja danych o lekach*/
 export function walidujLek(nazwa:string, ilosc: string, data:string): string | null {
     if (nazwa.trim().length === 0){
         return "Nazwa leku nie może byc pusta";

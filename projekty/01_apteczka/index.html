@@ -13,7 +13,8 @@
         <div class="row g-3 align-items-end">
             <div class="col-md-5" >
                 <label for="nazwaInput" class="form-label">Nazwa leku</label>
-                <input type="text" id="nazwaInput" class="form-control">
+                <input type="text" id="nazwaInput" class="form-control"  list="slownikLekow">
+                <datalist id="slownikLekow"></datalist>
             </div>
             <div class="col-md-2">
                 <label for="iloscInput" class="form-label">Ilość</label>
@@ -38,7 +39,8 @@
             <option value="konczace">Kończące się</option>
             <option value="wazne">Ważne</option>
         </select>
-        <span id="podsumowanie" class="text-muted"></span></div>
+        <span id="podsumowanie" class="text-muted"></span>
+        <button type="button" id="eksportButton" class="btn btn-outline-secondary btn-sm ms-auto">Eksport do pliku</button></div>
         <div id="listaLekow" class="list-group shadow-sm"></div>
     </section>
     <script type="module" src="./public/main.js"></script>

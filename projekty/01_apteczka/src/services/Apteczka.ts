@@ -6,9 +6,7 @@
 
 import {Lek} from "../models/Lek.js";
 
-/** 
- * reprezentacja apteczki, operacje na lekach
-*/
+/** reprezentacja apteczki, operacje na lekach*/
 export class Apteczka{
     private leki: Lek[] = [];
     private noweId = 1;
