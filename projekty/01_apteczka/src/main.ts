@@ -1,7 +1,7 @@
 /**
  * Plik: main.ts
  * Opis: Punkt startowy aplikacji Domowa apteczka oraz obsługa formularza
- * Etap: 4
+ * Etap: 5
  * 
  * Zakres:
  * 1.Dodaje leki do listy przez formularz
@@ -11,6 +11,7 @@
 
 import { walidujLek } from "./services/walidacja.js";
 import {Apteczka} from "./services/Apteczka.js";
+import {zapisz, odczytaj} from "./services/magazyn.js";
 //let noweId = 1;
 const inputNazwa: HTMLInputElement|null=document.querySelector("#nazwaInput");
 const inputIlosc: HTMLInputElement|null=document.querySelector("#iloscInput");
@@ -21,7 +22,7 @@ const komunikat: HTMLElement|null=document.querySelector("#komunikat");
 const filtrSelect: HTMLSelectElement|null=document.querySelector("#filtrSelect");
 const podsumowanie: HTMLElement|null=document.querySelector("#podsumowanie");
 //let leki: Lek[] = [];
-const apteczka = new Apteczka();
+const apteczka = odczytaj();
 
 function odswiezanie(){
     if (!listaLekow) return;
@@ -68,7 +69,9 @@ if (buttonDodaj && inputNazwa && inputIlosc && inputDataWaznosci) {
         }
         const ilosc = Number(inputIlosc.value);
         apteczka.dodaj(inputNazwa.value.trim(), Number(ilosc), inputDataWaznosci.value);
+        zapisz(apteczka);
         odswiezanie();
+
 
         inputNazwa.value = "";
         inputIlosc.value = "";
@@ -89,9 +92,11 @@ if (buttonDodaj && inputNazwa && inputIlosc && inputDataWaznosci) {
 
         if (przycisk.classList.contains("usun-btn")) {
             apteczka.usun(id);
+            zapisz(apteczka);
             odswiezanie();
         } else if (przycisk.classList.contains("dawka-btn")) {
             apteczka.przyjmijDawke(id);
+            zapisz(apteczka);
             odswiezanie();
         }
     });

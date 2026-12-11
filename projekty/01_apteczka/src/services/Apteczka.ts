@@ -1,7 +1,7 @@
 /**
  * Plik: services/Apteczka.ts
  * Opis: lista leków i operacje na niej
- * Etap: 4
+ * Etap: 5
  */
 
 import {Lek} from "../models/Lek.js";
@@ -60,4 +60,17 @@ export class Apteczka{
         //WYJAŚNIENIE: (...) tworzenie nowej tablicy z elementami pierotnej tablicy leki
         return [...this.leki];
     };
+
+    /** zamiana surowych danych na obiekt Lek i aktualizowanie nowego id
+     */
+    //ŹRÓDŁO: https://www.typescriptlang.org/docs/handbook/2/objects.html
+    //WYJAŚNIENIE: typowanie obiektu z polami id, nazwa, ilosc, dataWaznosci
+    laduj(daneLeku: {id: number, nazwa: string, ilosc: number, dataWaznosci: string}[]): void {
+        for (const lek of daneLeku) {
+            this.leki.push(new Lek(lek.id, lek.nazwa, lek.ilosc, lek.dataWaznosci));
+            if (lek.id >= this.noweId) {
+                this.noweId = lek.id + 1;
+            }
+        }
+    }
 }
